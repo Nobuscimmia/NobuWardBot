@@ -1,0 +1,3 @@
+telethon>=1.34
+# optional, much faster with large files:
+# cryptg

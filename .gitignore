@@ -1,0 +1,18 @@
+# Credentials and Telegram session: full access to the account, never commit
+credenziali.json
+*.session
+*.session-journal
+*.session-*
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+testenv/
+build/
+dist/
+*.spec
+*.log
+.env
+Thumbs.db
+desktop.ini
