@@ -5,7 +5,9 @@ Dipendenze: pip install telethon
 """
 
 import asyncio
+import io
 import json
+import mimetypes
 import os
 import random
 import re
@@ -115,6 +117,18 @@ def tipo_msg(msg):
     return "Altro"
 
 
+def file_con_nome(msg, dati):
+    """I byte da soli arriverebbero come file "unnamed": servono nome e tipo."""
+    doc = msg.media.document if isinstance(msg.media, MessageMediaDocument) else None
+    nome = "foto.jpg"
+    if doc:
+        nome = next((a.file_name for a in doc.attributes if getattr(a, "file_name", None)), None) \
+            or "file" + (mimetypes.guess_extension(doc.mime_type or "") or "")
+    f = io.BytesIO(dati)
+    f.name = nome
+    return f, (doc.mime_type if doc else None)
+
+
 async def invia_come_nuovo(client, dest, msg):
     testo = msg.text or ""
     if msg.media is None:
@@ -134,11 +148,12 @@ async def invia_come_nuovo(client, dest, msg):
         return
     is_doc   = isinstance(msg.media, MessageMediaDocument)
     force_doc = is_doc and not any(
-        type(a).__name__ in ("DocumentAttributeVideo","DocumentAttributeAudio","DocumentAttributeAnimated")
+        type(a).__name__ in ("DocumentAttributeVideo","DocumentAttributeAudio","DocumentAttributeAnimated", "DocumentAttributeSticker")
         for a in msg.media.document.attributes
     )
+    f, mime = file_con_nome(msg, raw)
     await client.send_file(
-        dest, file=raw, caption=testo or None,
+        dest, file=f, mime_type=mime, caption=testo or None,
         attributes=msg.media.document.attributes if is_doc else [],
         force_document=force_doc,
     )
